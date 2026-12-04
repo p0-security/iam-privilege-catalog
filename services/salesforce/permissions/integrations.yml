@@ -14,14 +14,20 @@ privileges:
     notes: >-
       Allows use of any Salesforce API. The user can only reach records they
       can already read, but can copy them in bulk with tools such as Data
-      Loader.
+      Loader. In 2025, attackers used it with stolen or phished OAuth tokens
+      to copy accounts, cases, and users from many orgs. On the guest user
+      profile of a public site, it lets anyone on the internet query the
+      records the guest can read.
     mitigations:
       - >-
         Remove this permission from profiles and grant it only through a
         permission set to users who need it.
+      - >-
+        Remove this permission from guest user profiles.
     links:
       - https://cloud.google.com/blog/topics/threat-intelligence/unc6040-proactive-hardening-recommendations
       - https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
+      - https://www.salesforce.com/blog/protecting-your-data-essential-actions-to-secure-experience-cloud-guest-user-access/
   ApiUserOnly:
     risks: []
     notes: >-
@@ -71,10 +77,19 @@ privileges:
     risks: [persistence:account, destruction:policy]
     notes: >-
       Creates and edits connected apps and their OAuth policies, including
-      IP restrictions and token lifetimes. Granting this permission is a
-      sign of attacker activity in Google's guidance for these attacks.
+      IP restrictions and token lifetimes. Removing IP restrictions or
+      letting refresh tokens live indefinitely keeps stolen tokens usable;
+      tokens stolen from the Salesloft Drift and Gainsight apps in 2025 were
+      used this way. Google lists the granting of this permission as a sign
+      of attacker activity.
+    mitigations:
+      - >-
+        Restrict connected apps to known IP ranges and set refresh tokens to
+        expire.
     links:
       - https://cloud.google.com/blog/topics/threat-intelligence/unc6040-proactive-hardening-recommendations
+      - https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
+      - https://kudelskisecurity.com/research/compromise-of-third-party-application-gainsight-enables-salesforce-oauth-token-abuse
   ManageSingleSignOn:
     risks: [escalation:privilege, persistence:account]
     notes: >-
