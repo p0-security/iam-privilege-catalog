@@ -1,0 +1,105 @@
+name: Code and metadata
+description: >-
+  System permissions that control Apex code, flows, packages, deployments,
+  and org configuration.
+scope: CRITICAL
+notes: >-
+  Apex code and many flows run in system mode, which ignores the running
+  user's permissions and sharing. Anyone who can add such code or
+  automation can act on any data in the org.
+privileges:
+  ActivateSystemModeFlows:
+    risks: [escalation:data]
+    notes: >-
+      Activates flows that run in system mode. Also requires permission to
+      create or edit the flow.
+  ApexRestServices:
+    risks: []
+    notes: >-
+      Calls custom Apex REST endpoints. What each call can do depends on
+      the endpoint's code.
+  AuthorApex:
+    risks:
+      - escalation:privilege
+      - exfiltration:data
+      - impact:manipulation
+      - destruction:data
+    notes: >-
+      Writes and deploys Apex code, which runs in system mode. A user with
+      only this permission can deploy a trigger that assigns them an
+      administrator permission set, or read every record in the org.
+    links:
+      - https://cloudsecurityalliance.org/articles/abusing-privilege-escalation-in-salesforce-using-apex
+      - https://cloudsecurityalliance.org/articles/saas-security-series-understanding-salesforce-administrative-permissions
+  CreatePackaging:
+    risks: [exfiltration:code]
+    notes: >-
+      Creates packages from the org's code and configuration.
+  CustomizeApplication:
+    risks: [destruction:data, destruction:metadata]
+    notes: >-
+      Changes org configuration such as objects, fields, page layouts, and
+      validation rules. Deleting a custom object or field also deletes its
+      data. Together with `ModifyAllData` it is Salesforce's usual
+      definition of an administrator.
+  InboundMigrationToolsUser:
+    risks: [destruction:metadata]
+    notes: >-
+      Deploys change sets into the org. Turns on `ModifyMetadata`.
+  InstallPackaging:
+    risks: [destruction:data]
+    notes: >-
+      Installs and uninstalls AppExchange packages. Uninstalling a package
+      deletes its objects and their data.
+  ManageInteraction:
+    risks: [escalation:data, impact:manipulation]
+    notes: >-
+      Creates, edits, and activates flows. Flows that are not started from
+      the user interface run in system mode without sharing by default, so
+      they can read and change any record.
+    links:
+      - https://developer.salesforce.com/docs/platform/secure-coding/guide/secure-coding-considerations-flow-design.html
+  ManageSandboxes:
+    risks: [destruction:infra]
+    notes: >-
+      Creates, refreshes, and deletes sandboxes. Refreshing or deleting a
+      sandbox destroys its data. Full and partial sandboxes copy production
+      records.
+  ModifyMetadata:
+    risks: [escalation:privilege, destruction:metadata]
+    notes: >-
+      Deploys and changes metadata through the Metadata API without direct
+      access to record data. Some metadata, such as Apex, runs in system
+      mode once deployed. Turned on automatically with `AuthorApex` and
+      `InboundMigrationToolsUser`.
+    links:
+      - https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_modify_metadata_perm.htm
+      - https://cloudsecurityalliance.org/articles/saas-security-series-understanding-salesforce-administrative-permissions
+  OutboundMigrationToolsUser:
+    risks: [exfiltration:code]
+    notes: >-
+      Creates and uploads change sets to connected orgs.
+  PlatformWebIdeUser:
+    risks: []
+    notes: >-
+      Opens the Developer Console. Running Apex from it requires
+      `AuthorApex`.
+  PublishPackaging:
+    risks: [exfiltration:code]
+    notes: >-
+      Uploads packages built from the org's code and configuration.
+  RunFlow:
+    risks: []
+    notes: >-
+      Runs flows that are already active. What a flow can do is set by the
+      flow itself.
+  ViewAllCustomSettings:
+    risks: [exfiltration:crypto]
+    notes: >-
+      Reads protected custom settings. Developers often store API keys and
+      other secrets in them.
+  ViewDeveloperName:
+    risks: []
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.sfFieldRef.meta/sfFieldRef/salesforce_field_reference_PermissionSet.htm
+  - https://help.salesforce.com/s/articleView?id=platform.admin_userperms.htm&type=5
