@@ -1,0 +1,55 @@
+name: Access control
+description: >-
+  System permissions that control profiles, permission sets, roles, and
+  sharing settings.
+scope: CRITICAL
+notes: >-
+  Profiles and permission sets grant every other permission in the org.
+  Roles and sharing settings decide which records each user can see.
+privileges:
+  AssignPermissionSets:
+    risks: [escalation:privilege, impact:access]
+    notes: >-
+      Assigns and removes permission sets and permission set groups on any
+      user, including the holder. If any permission set grants
+      `ModifyAllData`, the holder can become an administrator.
+    links:
+      - https://www.netspi.com/blog/technical-blog/web-application-pentesting/walking-through-an-attack-path-with-forcehound/
+  ManageAccessPolicies:
+    risks: [escalation:privilege, impact:access]
+    notes: >-
+      Creates user access policies, which assign permission sets, groups,
+      and licenses to users who match set criteria.
+  ManageProfilesPermissionsets:
+    risks: [escalation:privilege, impact:access, destruction:policy]
+    notes: >-
+      Creates and edits profiles and permission sets, including the ones the
+      holder already has. Adding a permission to a set the holder has grants
+      it to the holder.
+    links:
+      - https://cloudsecurityalliance.org/articles/abusing-privilege-escalation-in-salesforce-using-apex
+  ManageRoles:
+    risks: [escalation:data, impact:access]
+    notes: >-
+      Edits the role hierarchy. Users can see records owned by users in
+      roles below them, so moving roles changes who can see which records.
+  ManageSharing:
+    risks: [escalation:data, impact:access]
+    notes: >-
+      Changes org-wide sharing defaults and sharing rules. Opening sharing
+      exposes records to more users, including guest users of public
+      Experience Cloud sites.
+  ViewAccessPolicies:
+    risks: [discovery:policy]
+  ViewAllProfiles:
+    risks: [discovery:policy]
+  ViewRoles:
+    risks: [discovery:policy]
+  ViewSetup:
+    risks: [discovery:policy, discovery:infra]
+    notes: >-
+      Views Setup pages, including users, permissions, and security
+      settings. Most administrative permissions require it.
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.sfFieldRef.meta/sfFieldRef/salesforce_field_reference_PermissionSet.htm
+  - https://help.salesforce.com/s/articleView?id=platform.admin_userperms.htm&type=5
