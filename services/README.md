@@ -64,3 +64,17 @@ GCP privileges are identified by combining component path elements (excluding
 the file extension) with the privilege's key, then joining these with a `.`.
 So privilege `create` within `services/gcp/storage/objects.yml` has key
 `storage.objects.create`.
+
+Salesforce privileges follow Salesforce's own permission names, so they match
+what the Salesforce API returns:
+
+- Object permissions live in `services/salesforce/objects/<SobjectType>.yml`,
+  keyed by the `ObjectPermissions` field name without the `Permissions`
+  prefix. So `ModifyAllRecords` in `objects/Account.yml` has key
+  `Account.ModifyAllRecords`.
+- System permissions live in `services/salesforce/permissions/<area>.yml`,
+  keyed by the `PermissionSet` field name without the `Permissions` prefix.
+  Their key is the field name alone, so `ModifyAllData` in
+  `permissions/data.yml` has key `ModifyAllData`. The file only groups
+  related permissions; moving a permission between files does not change its
+  key.

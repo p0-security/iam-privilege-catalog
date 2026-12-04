@@ -1,0 +1,135 @@
+name: Data access and export
+description: >-
+  System permissions that control reading, changing, exporting, and
+  deleting record data across the whole Salesforce org.
+scope: CRITICAL
+notes: >-
+  These permissions apply to every object in the org, not to one object.
+  Salesforce orgs often hold customer, sales, and support data for most of a
+  business, and records such as cases often contain credentials that users
+  pasted in. Field-level security still applies unless a permission says
+  otherwise.
+privileges:
+  BulkApiHardDelete:
+    risks: [destruction:data]
+    notes: >-
+      Bulk API deletes skip the Recycle Bin, so deleted records can't be
+      recovered. Ordinary deletes stay in the Recycle Bin for 15 days. Also
+      requires delete access to the records, from object permissions or
+      `ModifyAllData`.
+    links:
+      - https://help.salesforce.com/HTViewSolution?id=000171306
+  DataExport:
+    risks: [exfiltration:data, collection:data]
+    notes: >-
+      Runs the org-wide Data Export service, which packages records from
+      every object into downloadable files.
+  ExportReport:
+    risks: [collection:data]
+    notes: >-
+      Exports report results to files. The user only gets records they can
+      already read, but can pull them in bulk. Attackers have used report
+      export to copy all accounts after gaining access.
+    links:
+      - https://cloudsecurityalliance.org/articles/abusing-privilege-escalation-in-salesforce-using-apex
+      - https://cloud.google.com/blog/topics/threat-intelligence/unc6040-proactive-hardening-recommendations
+  ImportCustomObjects:
+    risks: []
+    notes: >-
+      Bulk import through the Data Import Wizard. Creating or updating the
+      records still requires object permissions.
+  ImportLeads:
+    risks: []
+    notes: >-
+      Bulk import of leads through the Data Import Wizard. Creating or
+      updating the records still requires object permissions.
+  ImportPersonal:
+    risks: []
+    notes: >-
+      Bulk import of the user's own contacts and accounts. Creating or
+      updating the records still requires object permissions.
+  ManagePvtRptsAndDashbds:
+    risks: [discovery:data, destruction:metadata]
+    notes: >-
+      Lets the user see, edit, and delete other users' private reports and
+      dashboards. Report results still follow the running user's record
+      access.
+  MassInlineEdit:
+    risks: []
+    notes: >-
+      Edits many records at once from a list view. The user can only change
+      records they can already edit.
+  ModifyAllData:
+    risks: [exfiltration:data, impact:manipulation, destruction:data]
+    notes: >-
+      Reads, creates, edits, deletes, and transfers every record in the org,
+      ignoring sharing. Includes `ViewAllData`. Together with
+      `CustomizeApplication` it is Salesforce's usual definition of an
+      administrator.
+    links:
+      - https://cloudsecurityalliance.org/articles/saas-security-series-understanding-salesforce-administrative-permissions
+  QueryAllFiles:
+    risks: [exfiltration:data]
+    notes: >-
+      Lets users with `ViewAllData` query all files, including files not
+      shared with them. `ViewAllData` alone does not reach those files.
+  RunReports:
+    risks: []
+    notes: >-
+      Runs reports and dashboards. Results only include records the user can
+      already read.
+  SubscribeReportsRunAsUser:
+    risks: [escalation:data]
+    notes: >-
+      Sets another user as the running user of a report subscription. The
+      report then includes records that user can see, which may be more than
+      the subscriber can see.
+  TransferAnyCase:
+    risks: [impact:manipulation]
+    notes: >-
+      Changes the owner of cases the user does not own. Ownership controls
+      who can see and act on a record under sharing rules.
+  TransferAnyEntity:
+    risks: [impact:manipulation]
+    notes: >-
+      Changes the owner of records the user does not own. Ownership controls
+      who can see and act on a record under sharing rules.
+  TransferAnyLead:
+    risks: [impact:manipulation]
+    notes: >-
+      Changes the owner of leads the user does not own. Ownership controls
+      who can see and act on a record under sharing rules.
+  ViewAllData:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads every record in the org, ignoring sharing. Field-level security
+      still applies.
+    links:
+      - https://cloudsecurityalliance.org/articles/saas-security-series-understanding-salesforce-administrative-permissions
+  ViewAllFieldsGlobal:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads every field on every object the user can access, ignoring
+      field-level security. Only available to the Platform Integration User.
+  ViewAllForeignKeyNames:
+    risks: [discovery:data]
+    notes: >-
+      Shows the names of records in lookup and system fields, even for
+      records the user cannot open.
+  ViewEncryptedData:
+    risks: [exfiltration:data]
+    notes: >-
+      Shows the plain text of fields protected with Classic Encryption.
+      CVE-2025-43697 and CVE-2025-43700 let OmniStudio users without this
+      permission read encrypted fields.
+    links:
+      - https://nvd.nist.gov/vuln/detail/CVE-2025-43697
+      - https://nvd.nist.gov/vuln/detail/CVE-2025-43700
+  ViewUserPII:
+    risks: [exfiltration:data]
+    notes: >-
+      Shows field data that the org has set to be concealed from most users.
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.sfFieldRef.meta/sfFieldRef/salesforce_field_reference_PermissionSet.htm
+  - https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_permissionset.htm
+  - https://help.salesforce.com/s/articleView?id=platform.admin_userperms.htm&type=5
