@@ -69,6 +69,13 @@ Rules that follow from this:
    removed when the API turned out to omit the sensitive field (d3375b9,
    f1c95d0, a0a079d). If you could not verify a privilege, say so in `notes`
    rather than guessing.
+
+   An exploit does not need a CVE. Most real attacks abuse privileges that
+   work as designed: a finding that holding a privilege lets an attacker
+   escalate, steal data, or persist is exactly what this catalog records.
+   Published attack research, incident reports, and vendor advisories that
+   show such a path are good evidence; cite them in `links`.
+
 4. **`escalation:privilege` vs `escalation:lateral`.** Privilege means more
    permissions inside the same system. Lateral means a new identity, service,
    or project, usually through service-account impersonation (891bd23).
