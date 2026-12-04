@@ -18,17 +18,17 @@ privileges:
       Imports custom security baselines for Health Check. A weaker baseline
       hides risky settings from the Health Check score.
   ManageIpAddresses:
-    risks: [destruction:defense]
+    risks: [persistence:authentication]
     notes: >-
       Edits trusted IP ranges. Users logging in from a trusted range skip
       identity verification.
   ManagePasswordPolicies:
-    risks: [destruction:defense]
+    risks: [persistence:authentication]
     notes: >-
       Changes password length, complexity, expiry, and lockout rules for the
       org.
   ManageSessionSettings:
-    risks: [destruction:defense]
+    risks: [persistence:authentication]
     notes: >-
       Changes session timeouts, IP locking, and when users must verify their
       identity.
