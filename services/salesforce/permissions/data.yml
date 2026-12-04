@@ -30,6 +30,10 @@ privileges:
       Exports report results to files. The user only gets records they can
       already read, but can pull them in bulk. Attackers have used report
       export to copy all accounts after gaining access.
+    mitigations:
+      - >-
+        Require a high-assurance session, such as one verified with MFA, to
+        export reports.
     links:
       - https://cloudsecurityalliance.org/articles/abusing-privilege-escalation-in-salesforce-using-apex
       - https://cloud.google.com/blog/topics/threat-intelligence/unc6040-proactive-hardening-recommendations
