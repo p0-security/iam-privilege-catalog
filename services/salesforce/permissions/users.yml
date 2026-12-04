@@ -14,7 +14,7 @@ privileges:
       Creates and edits external users in the holder's own partner or
       customer account.
   DelegatedTwoFactor:
-    risks: [persistence:account]
+    risks: [persistence:account, persistence:authentication]
     notes: >-
       Manages users' multi-factor authentication methods in Setup. Removing
       a user's method lets someone with that user's password register a new
@@ -30,9 +30,10 @@ privileges:
   ManageInternalUsers:
     risks: [discovery:account, persistence:account, impact:access]
     notes: >-
-      Creates, edits, and deactivates internal users. Changing a user's
-      email address and then resetting their password hands over the
-      account.
+      Creates, edits, activates, and deactivates internal users. Salesforce
+      does not document whether it also covers changing a user's email,
+      password, profile, or role; `ManageUsers` is documented to cover all
+      of these. Untested by this catalog's authors.
   ManageLoginAccessPolicies:
     risks: [escalation:lateral]
     notes: >-
@@ -49,7 +50,7 @@ privileges:
       Creates and edits partner and customer users of Experience Cloud
       sites.
   ManageTwoFactor:
-    risks: [persistence:account]
+    risks: [persistence:account, persistence:authentication]
     notes: >-
       Manages users' multi-factor authentication registrations through the
       API.
@@ -59,20 +60,23 @@ privileges:
       - escalation:privilege
       - impact:access
       - persistence:account
+      - takeover:account
     notes: >-
-      Creates and edits all users, resets passwords, and assigns profiles,
-      roles, and permission sets. It turns on `AssignPermissionSets` and
-      `ManageProfilesPermissionsets`, so the holder can give any user,
-      including themselves, any permission. Attackers use it to create
-      backdoor accounts or take over existing users.
+      Creates and edits all internal users, including every user field. The
+      holder can assign any profile or role to any user, including
+      themselves, and can edit the user permissions on profiles. Changing a
+      user's email address and then resetting their password hands over the
+      account. Attackers use it to create backdoor accounts or take over
+      existing users.
     links:
+      - https://help.salesforce.com/s/articleView?id=000385064&language=en_US&type=1
       - https://cloudsecurityalliance.org/articles/saas-security-series-understanding-salesforce-administrative-permissions
       - https://www.netspi.com/blog/technical-blog/web-application-pentesting/walking-through-an-attack-path-with-forcehound/
   PasswordNeverExpires:
-    risks: []
+    risks: [persistence:account]
     notes: >-
-      Exempts the holder's own password from expiry. It weakens protection
-      of the holder's account but gives no access to anything else.
+      Exempts the holder's password from expiry, so a stolen password keeps
+      working until someone changes it.
   ResetPasswords:
     risks: [impact:access]
     notes: >-
@@ -80,11 +84,10 @@ privileges:
       the user's own email address, so this alone does not reveal a
       password.
   SkipIdentityConfirmation:
-    risks: []
+    risks: [persistence:authentication]
     notes: >-
-      Skips identity verification when the holder logs in from a new device.
-      It weakens protection of the holder's account but gives no access to
-      anything else.
+      Skips identity verification when the holder logs in from a new device,
+      so a stolen password works from anywhere without a second check.
   ViewAllUsers:
     risks: [discovery:account]
     notes: >-
