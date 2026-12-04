@@ -21,7 +21,7 @@ privileges:
   list:
     risks: []
     notes: >-
-      	Lists operations that match the specified filter in the request.
+      Lists operations that match the specified filter in the request.
 
 links:
   - https://cloud.google.com/datastore/docs/export-import-entities#listing_all_long-running_operations
