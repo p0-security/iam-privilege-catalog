@@ -11,8 +11,11 @@ privileges:
   ActivateSystemModeFlows:
     risks: [escalation:data]
     notes: >-
-      Activates flows that run in system mode. Also requires permission to
-      create or edit the flow.
+      Activates flows that run in system mode. A system-mode flow reads and
+      changes records without checking the running user's sharing, so the
+      flow's author can use it to reach records they cannot otherwise see.
+      Building the flow also requires permission to create or edit flows,
+      but the flow cannot run in system mode until it is activated.
   ApexRestServices:
     risks: []
     notes: >-
@@ -36,25 +39,26 @@ privileges:
     notes: >-
       Creates packages from the org's code and configuration.
   CustomizeApplication:
-    risks: [destruction:data, destruction:metadata]
+    risks: [destruction:data, destruction:infra]
     notes: >-
       Changes org configuration such as objects, fields, page layouts, and
       validation rules. Deleting a custom object or field also deletes its
       data. Together with `ModifyAllData` it is Salesforce's usual
       definition of an administrator.
   InboundMigrationToolsUser:
-    risks: [destruction:metadata]
+    risks: [destruction:infra]
     notes: >-
       Deploys change sets into the org. Turns on `ModifyMetadata`.
   InstallPackaging:
-    risks: [destruction:data]
+    risks: [destruction:infra]
     notes: >-
       Installs and uninstalls AppExchange packages. Uninstalling a package
-      deletes its objects and their data.
+      removes its code and configuration, along with any records stored in
+      its custom objects.
   ManageInteraction:
-    risks: [escalation:data, impact:manipulation]
+    risks: [escalation:data, impact:manipulation, destruction:infra]
     notes: >-
-      Creates, edits, and activates flows. Flows that are not started from
+      Creates, edits, activates, and deletes flows. Flows that are not started from
       the user interface run in system mode without sharing by default, so
       they can read and change any record.
     links:
@@ -66,7 +70,7 @@ privileges:
       sandbox destroys its data. Full and partial sandboxes copy production
       records.
   ModifyMetadata:
-    risks: [escalation:privilege, destruction:metadata]
+    risks: [escalation:privilege, destruction:infra]
     notes: >-
       Deploys and changes metadata through the Metadata API without direct
       access to record data. Some metadata, such as Apex, runs in system
