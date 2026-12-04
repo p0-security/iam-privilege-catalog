@@ -1,0 +1,94 @@
+name: Users and identity
+description: >-
+  System permissions that control user accounts, passwords, multi-factor
+  authentication, and logging in as other users.
+scope: CRITICAL
+notes: >-
+  Salesforce users can hold any permission in the org, including full
+  administrator access. Control of a user account gives control of
+  everything that user can do.
+privileges:
+  DelegatedPortalUserAdmin:
+    risks: [persistence:account, impact:access]
+    notes: >-
+      Creates and edits external users in the holder's own partner or
+      customer account.
+  DelegatedTwoFactor:
+    risks: [persistence:account]
+    notes: >-
+      Manages users' multi-factor authentication methods in Setup. Removing
+      a user's method lets someone with that user's password register a new
+      one.
+  FreezeUsers:
+    risks: [impact:access]
+    notes: >-
+      Freezes user accounts so they can't log in.
+  ManageCssUsers:
+    risks: [persistence:account, impact:access]
+    notes: >-
+      Creates and edits customer users of Experience Cloud sites.
+  ManageInternalUsers:
+    risks: [discovery:account, persistence:account, impact:access]
+    notes: >-
+      Creates, edits, and deactivates internal users. Changing a user's
+      email address and then resetting their password hands over the
+      account.
+  ManageLoginAccessPolicies:
+    risks: [escalation:lateral]
+    notes: >-
+      Controls whether administrators can log in as any user without that
+      user granting access first. Turning this on lets administrators act
+      as any user, including users with other permissions.
+  ManageMyExternalUsers:
+    risks: [persistence:account, impact:access]
+    notes: >-
+      Creates and edits a limited set of external users.
+  ManagePartners:
+    risks: [persistence:account, impact:access]
+    notes: >-
+      Creates and edits partner and customer users of Experience Cloud
+      sites.
+  ManageTwoFactor:
+    risks: [persistence:account]
+    notes: >-
+      Manages users' multi-factor authentication registrations through the
+      API.
+  ManageUsers:
+    risks:
+      - discovery:account
+      - escalation:privilege
+      - impact:access
+      - persistence:account
+    notes: >-
+      Creates and edits all users, resets passwords, and assigns profiles,
+      roles, and permission sets. It turns on `AssignPermissionSets` and
+      `ManageProfilesPermissionsets`, so the holder can give any user,
+      including themselves, any permission. Attackers use it to create
+      backdoor accounts or take over existing users.
+    links:
+      - https://cloudsecurityalliance.org/articles/saas-security-series-understanding-salesforce-administrative-permissions
+      - https://www.netspi.com/blog/technical-blog/web-application-pentesting/walking-through-an-attack-path-with-forcehound/
+  PasswordNeverExpires:
+    risks: []
+    notes: >-
+      Exempts the holder's own password from expiry. It weakens protection
+      of the holder's account but gives no access to anything else.
+  ResetPasswords:
+    risks: [impact:access]
+    notes: >-
+      Resets other users' passwords and unlocks them. The reset link goes to
+      the user's own email address, so this alone does not reveal a
+      password.
+  SkipIdentityConfirmation:
+    risks: []
+    notes: >-
+      Skips identity verification when the holder logs in from a new device.
+      It weakens protection of the holder's account but gives no access to
+      anything else.
+  ViewAllUsers:
+    risks: [discovery:account]
+    notes: >-
+      Reads every user record in the org, ignoring user sharing.
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.sfFieldRef.meta/sfFieldRef/salesforce_field_reference_PermissionSet.htm
+  - https://help.salesforce.com/s/articleView?id=platform.admin_userperms.htm&type=5
