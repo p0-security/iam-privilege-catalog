@@ -7,36 +7,36 @@ notes: >-
   Datastore mode quotas can be viewed in the GCP console at https://console.cloud.google.com/appengine/quotadetails.
 privileges:
   get:
-    vulnerabilities: []
+    risks: []
     notes: >-
       A principal with this permission can begin and rollback transaction. The privilege by itself has no impact, given transactions are isolated.
   getMetadata:
-    vulnerabilities: []
+    risks: []
     notes: >-
       A principal with this permission can read non-sensitive database metadata.
   list:
-    vulnerabilities: [discovery:infra]
+    risks: [discovery:infra]
     notes: >-
       A principal with this permission can list databases, enabling database discovery.
   export:
-    vulnerabilities: [collection:data, impact:spend]
+    risks: [collection:data, impact:spend]
     notes: >-
       A principal with this permission can export entities to cloud storage buckets.
   import:
-    vulnerabilities: [impact:consumption, impact:spend, destruction:data]
+    risks: [impact:consumption, impact:spend, destruction:data]
     notes: >-
       A principal with this permission can import entities from a file, consuming the quota limits for entity writes and storage.
       Existing entities with the same keys are overwritten resulting in destruction of data.
   create:
-    vulnerabilities: [impact:consumption, impact:spend]
+    risks: [impact:consumption, impact:spend]
     notes: >-
       A principal with this permission can create new databases, consuming the quota limits for database creation.
   update:
-    vulnerabilities: [destruction:defense]
+    risks: [destruction:defense]
     notes: >-
       A principal with this permission can update the database, removing delete protection.
   delete:
-    vulnerabilities: [destruction:data]
+    risks: [destruction:data]
     notes: >-
       A principal with this permission can delete the database, destroying all data.
 links:
