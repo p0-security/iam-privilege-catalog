@@ -1,0 +1,13 @@
+name: Authentication weakening
+description: >-
+  Allows an attacker to weaken or skip the checks that protect an account at
+  login, such as multi-factor authentication, new-device verification, or
+  password expiry. Stolen credentials then work for longer, or from more
+  places, than they otherwise would.
+score: BOOST
+mitigations:
+  - Require multi-factor authentication for all users
+  - Alert on changes to authentication settings and exemptions
+links:
+  - https://attack.mitre.org/techniques/T1556/
+  - https://attack.mitre.org/techniques/T1556/006/
