@@ -19,6 +19,12 @@ const SERVICE_IDS = {
     const [api, objectName] = path.split("/").slice(-2);
     return `${api}/${objectName}.${verb}`;
   },
+  // Object permissions live in objects/<SobjectType>.yml and are identified as
+  // <SobjectType>.<permission>; system permissions live in permissions/<area>.yml
+  // and are identified by their PermissionSet field name alone (without the
+  // "Permissions" prefix), since Salesforce names them uniquely.
+  salesforce: (path: string, key: string) =>
+    path.startsWith("objects/") ? `${path.split("/").at(-1)}.${key}` : key,
   workspace: (path: string, key: string) =>
     `${path.toUpperCase()}_${snakeCase(key).toUpperCase()}`,
 };
