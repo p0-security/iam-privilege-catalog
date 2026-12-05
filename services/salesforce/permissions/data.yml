@@ -30,6 +30,10 @@ privileges:
       Exports report results to files. The user only gets records they can
       already read, but can pull them in bulk. Attackers have used report
       export to copy all accounts after gaining access.
+    mitigations:
+      - >-
+        Require a high-assurance session, such as one verified with MFA, to
+        export reports.
     links:
       - https://cloudsecurityalliance.org/articles/abusing-privilege-escalation-in-salesforce-using-apex
       - https://cloud.google.com/blog/topics/threat-intelligence/unc6040-proactive-hardening-recommendations
@@ -49,7 +53,7 @@ privileges:
       Bulk import of the user's own contacts and accounts. Creating or
       updating the records still requires object permissions.
   ManagePvtRptsAndDashbds:
-    risks: [discovery:data, destruction:metadata]
+    risks: [discovery:data, destruction:infra]
     notes: >-
       Lets the user see, edit, and delete other users' private reports and
       dashboards. Report results still follow the running user's record
