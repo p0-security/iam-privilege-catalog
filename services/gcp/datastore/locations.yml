@@ -4,13 +4,13 @@ description: >-
 scope: LOW
 privileges:
   get:
-    vulnerabilities: []
+    risks: []
     notes: >-
       The information of location has minimal impact without access physical access to the location. 
       The attack vector needs either physical access or DDOS attack against the data center 
       to perform anything significant.
   list:
-    vulnerabilities: []
+    risks: []
     scope: PUBLIC
     notes: >-
       Publicly available information about location of datastores.
