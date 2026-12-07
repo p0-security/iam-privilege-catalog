@@ -78,3 +78,17 @@ what the Salesforce API returns:
   `permissions/data.yml` has key `ModifyAllData`. The file only groups
   related permissions; moving a permission between files does not change its
   key.
+
+## Adding a service
+
+Each folder under `services/` is a service. To add one:
+
+1. Add its id function to `SERVICE_IDS` in
+   [scripts/generate.ts](../scripts/generate.ts). `generate.ts` fails if a
+   service folder has no entry, or if a service has no privileges.
+2. Create its BigQuery table, `iam_risk_2.privileges-<service>`, before
+   merging. The tables are managed by Terraform in the P0 app repository
+   (`iac/modules/catalog`). The deploy workflow takes its service list from
+   the folders here and stops before loading anything if a table is missing.
+3. Add the service to the app's and the catalog site's service lists after
+   its data has loaded, so the app never queries a table that does not exist.
