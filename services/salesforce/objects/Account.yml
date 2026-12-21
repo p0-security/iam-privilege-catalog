@@ -1,0 +1,55 @@
+name: Accounts
+description: >-
+  Accounts are the companies and people a business sells to or works with.
+scope: HIGH
+notes: >-
+  Accounts hold customer names, addresses, phone numbers, and sales
+  history. Attackers queried accounts in bulk in the 2025 Salesloft Drift
+  token thefts.
+privileges:
+  Create:
+    risks: []
+    notes: >-
+      Creates accounts. Includes `Read`. Sharing rules still apply.
+  Delete:
+    risks: [destruction:data]
+    notes: >-
+      Deletes accounts the user can edit. Deleted records stay in the
+      Recycle Bin for 15 days. Includes `Read` and `Edit`.
+  Edit:
+    risks: [impact:manipulation]
+    notes: >-
+      Changes accounts the user can see under sharing rules. Includes
+      `Read`.
+  ModifyAllRecords:
+    risks: [exfiltration:data, impact:manipulation, destruction:data]
+    notes: >-
+      Reads, edits, deletes, transfers, and approves all accounts,
+      ignoring sharing. Field-level security still applies.
+  Read:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads accounts the user can see under sharing rules. When
+      granted to the guest user of a public Experience Cloud site,
+      anyone on the internet can read them.
+    mitigations:
+      - >-
+        Remove object permissions from guest user profiles, and turn
+        off guest access to public APIs.
+    links:
+      - https://www.salesforce.com/blog/protecting-your-data-essential-actions-to-secure-experience-cloud-guest-user-access/
+      - https://www.varonis.com/blog/misconfigured-salesforce-experiences
+  ViewAllFields:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads every field on accounts the user can see, ignoring field-level
+       security. Sharing rules still apply.
+  ViewAllRecords:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads all accounts, ignoring sharing. Field-level security still
+      applies.
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_objectpermissions.htm
+  - https://help.salesforce.com/s/articleView?id=platform.users_profiles_view_all_mod_all.htm&type=5
+  - https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
