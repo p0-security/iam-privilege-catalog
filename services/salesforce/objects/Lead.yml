@@ -1,0 +1,54 @@
+name: Leads
+description: >-
+  Leads are prospective customers, often created from web forms.
+scope: HIGH
+notes: >-
+  Leads hold personal data about prospective customers. Public Web-to-Lead
+  forms create leads as the site guest user.
+privileges:
+  Create:
+    risks: []
+    notes: >-
+      Creates leads. Includes `Read`. Sharing rules still apply.
+  Delete:
+    risks: [destruction:data]
+    notes: >-
+      Deletes leads the user can edit. Deleted records stay in the
+      Recycle Bin for 15 days. Includes `Read` and `Edit`.
+  Edit:
+    risks: [impact:manipulation]
+    notes: >-
+      Changes leads the user can see under sharing rules. Includes
+      `Read`.
+  ModifyAllRecords:
+    risks: [exfiltration:data, impact:manipulation, destruction:data]
+    notes: >-
+      Reads, edits, deletes, transfers, and approves all leads,
+      ignoring sharing. Field-level security still applies.
+  Read:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads leads the user can see under sharing rules. When granted
+      to the guest user of a public Experience Cloud site, anyone on
+      the internet can read them.
+    mitigations:
+      - >-
+        Remove object permissions from guest user profiles, and turn
+        off guest access to public APIs.
+    links:
+      - https://www.salesforce.com/blog/protecting-your-data-essential-actions-to-secure-experience-cloud-guest-user-access/
+      - https://www.varonis.com/blog/misconfigured-salesforce-experiences
+  ViewAllFields:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads every field on leads the user can see, ignoring field-level
+       security. Sharing rules still apply.
+  ViewAllRecords:
+    risks: [exfiltration:data]
+    notes: >-
+      Reads all leads, ignoring sharing. Field-level security still
+      applies.
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_objectpermissions.htm
+  - https://help.salesforce.com/s/articleView?id=platform.users_profiles_view_all_mod_all.htm&type=5
+  - https://thehackernews.com/2025/09/salesforce-patches-critical-forcedleak.html
