@@ -73,11 +73,16 @@ privileges:
     risks: [escalation:privilege, destruction:infra]
     notes: >-
       Deploys and changes metadata through the Metadata API without direct
-      access to record data. Some metadata, such as Apex, runs in system
-      mode once deployed. Turned on automatically with `AuthorApex` and
+      access to record data. This includes Apex classes and triggers, which
+      need no other permission beyond API access. A user can deploy a
+      trigger on a record they can edit, such as their own user record,
+      that assigns them an administrator permission set when it runs in
+      system mode. Production deployments must pass Apex tests, which the
+      user can write. Turned on automatically with `AuthorApex` and
       `InboundMigrationToolsUser`.
     links:
-      - https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_modify_metadata_perm.htm
+      - https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_metadata_perm.htm
+      - https://cloudsecurityalliance.org/articles/abusing-privilege-escalation-in-salesforce-using-apex
       - https://cloudsecurityalliance.org/articles/saas-security-series-understanding-salesforce-administrative-permissions
   OutboundMigrationToolsUser:
     risks: [exfiltration:code]
