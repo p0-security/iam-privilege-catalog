@@ -1,0 +1,118 @@
+name: API access and integrations
+description: >-
+  System permissions that control API access, connected apps, single
+  sign-on, and stored credentials.
+scope: CRITICAL
+notes: >-
+  Integrations reach Salesforce through the API, usually with OAuth tokens
+  that outlive a user's session. In 2025, attackers copied data from many
+  orgs by getting users to authorize a modified Data Loader app, and by
+  stealing tokens for third-party connected apps.
+privileges:
+  ApiEnabled:
+    risks: [collection:data]
+    notes: >-
+      Allows use of any Salesforce API. The user can only reach records they
+      can already read, but can copy them in bulk with tools such as Data
+      Loader. In 2025, attackers used it with stolen or phished OAuth tokens
+      to copy accounts, cases, and users from many orgs. On the guest user
+      profile of a public site, it lets anyone on the internet query the
+      records the guest can read.
+    mitigations:
+      - >-
+        Remove this permission from profiles and grant it only through a
+        permission set to users who need it.
+      - >-
+        Remove this permission from guest user profiles.
+    links:
+      - https://cloud.google.com/blog/topics/threat-intelligence/unc6040-proactive-hardening-recommendations
+      - https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
+      - https://www.salesforce.com/blog/protecting-your-data-essential-actions-to-secure-experience-cloud-guest-user-access/
+  ApiUserOnly:
+    risks: []
+    notes: >-
+      Limits the user to API logins only. It removes access rather than
+      adding it.
+  CanApproveUninstalledApps:
+    risks: [takeover:account]
+    notes: >-
+      Lets the user authorize connected apps that are not installed in the
+      org. Authorizing an app gives it an OAuth token for the user's
+      account. Attackers have tricked users into authorizing a modified
+      Data Loader this way.
+    links:
+      - https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion
+  ClientSecretRotation:
+    risks: [impact:access]
+    notes: >-
+      Rotates the consumer secret of external client apps, which breaks
+      integrations that use the old secret.
+  ManageAuthProviders:
+    risks: [persistence:account]
+    notes: >-
+      Configures external sign-in providers and the Apex handlers that link
+      their logins to Salesforce users.
+  ManageCertificates:
+    risks: [exfiltration:crypto, destruction:crypto]
+    notes: >-
+      Creates, exports, and deletes certificates and private keys used for
+      single sign-on and outbound connections.
+  ManageCustomDomains:
+    risks: [impact:dos]
+    notes: >-
+      Changes the custom domains that serve the org's sites.
+  ManageIdentityProvider:
+    risks: [escalation:lateral]
+    notes: >-
+      Configures Salesforce as an identity provider for other apps. Users
+      can then log in to those apps with their Salesforce account.
+  ManageNamedCredentials:
+    risks: [exfiltration:crypto]
+    notes: >-
+      Edits named and external credentials, which hold secrets for outbound
+      calls. Changing a credential's endpoint sends its secret to the new
+      host on the next call. This path is untested by this catalog's
+      authors.
+  ManageRemoteAccess:
+    risks: [persistence:account, destruction:policy]
+    notes: >-
+      Creates and edits connected apps and their OAuth policies, including
+      IP restrictions and token lifetimes. Removing IP restrictions or
+      letting refresh tokens live indefinitely keeps stolen tokens usable;
+      tokens stolen from the Salesloft Drift and Gainsight apps in 2025 were
+      used this way. Google lists the granting of this permission as a sign
+      of attacker activity.
+    mitigations:
+      - >-
+        Restrict connected apps to known IP ranges and set refresh tokens to
+        expire.
+    links:
+      - https://cloud.google.com/blog/topics/threat-intelligence/unc6040-proactive-hardening-recommendations
+      - https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
+      - https://kudelskisecurity.com/research/compromise-of-third-party-application-gainsight-enables-salesforce-oauth-token-abuse
+  ManageSingleSignOn:
+    risks: [escalation:privilege, persistence:account]
+    notes: >-
+      Configures SAML single sign-on. Adding an identity provider the
+      attacker controls lets them log in as any user who has a federation
+      ID.
+  ManageTrustedUrls:
+    risks: [destruction:defense]
+    notes: >-
+      Edits trusted URLs and Content Security Policy sites. Adding a site
+      lets pages load scripts from it and send data to it.
+  UseAnyApiAuth:
+    risks: [takeover:account]
+    notes: >-
+      Lets the user authorize any API client, including connected apps not
+      installed in the org. Authorizing an app gives it an OAuth token for
+      the user's account.
+  ViewClientSecret:
+    risks: [exfiltration:crypto]
+    notes: >-
+      Shows the consumer secret of external client apps. With the client
+      credentials flow, the secret alone gets a token for the app's run-as
+      user.
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.sfFieldRef.meta/sfFieldRef/salesforce_field_reference_PermissionSet.htm
+  - https://help.salesforce.com/s/articleView?id=platform.admin_userperms.htm&type=5
