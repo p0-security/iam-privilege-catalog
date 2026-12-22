@@ -1,0 +1,50 @@
+name: Security settings and monitoring
+description: >-
+  System permissions that control org security settings, encryption keys,
+  and access to audit logs.
+scope: CRITICAL
+notes: >-
+  These settings protect every user and record in the org. Audit logs show
+  how users and integrations accessed data.
+privileges:
+  ManageEncryptionKeys:
+    risks: [destruction:crypto]
+    notes: >-
+      Manages Shield Platform Encryption keys. Destroying a key makes data
+      encrypted with it unreadable.
+  ManageHealthCheck:
+    risks: [destruction:defense]
+    notes: >-
+      Imports custom security baselines for Health Check. A weaker baseline
+      hides risky settings from the Health Check score.
+  ManageIpAddresses:
+    risks: [persistence:authentication]
+    notes: >-
+      Edits trusted IP ranges. Users logging in from a trusted range skip
+      identity verification.
+  ManagePasswordPolicies:
+    risks: [persistence:authentication]
+    notes: >-
+      Changes password length, complexity, expiry, and lockout rules for the
+      org.
+  ManageSessionSettings:
+    risks: [persistence:authentication]
+    notes: >-
+      Changes session timeouts, IP locking, and when users must verify their
+      identity.
+  MonitorLoginHistory:
+    risks: [discovery:logs, discovery:account]
+  ViewEventLogFiles:
+    risks: [discovery:logs]
+    notes: >-
+      Reads Event Monitoring log files, which record logins, API calls,
+      report exports, and other user activity.
+  ViewHealthCheck:
+    risks: [discovery:policy]
+  ViewSetupAuditTrail:
+    risks: [discovery:logs]
+    notes: >-
+      Views the history of configuration changes made in Setup.
+links:
+  - https://developer.salesforce.com/docs/atlas.en-us.sfFieldRef.meta/sfFieldRef/salesforce_field_reference_PermissionSet.htm
+  - https://help.salesforce.com/s/articleView?id=platform.admin_userperms.htm&type=5
