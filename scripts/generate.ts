@@ -138,7 +138,24 @@ ${
 const generatePrivileges = async (base: string, risks: string[]) => {
   const model: Record<string, Record<string, any>[]> = {};
   await fs.mkdir(OUTPUT_PATH, { recursive: true });
-  for (const sid of Object.keys(SERVICE_IDS)) {
+  // Each folder under services/ is a service. Its id function must be defined
+  // in SERVICE_IDS; a folder without one fails the build rather than being
+  // skipped, so a new service can't be dropped from the output unnoticed.
+  const serviceDirs = (await fs.readdir(base, { withFileTypes: true }))
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+  for (const sid of serviceDirs) {
+    if (!(sid in SERVICE_IDS)) {
+      console.warn(
+        `No SERVICE_IDS entry for service folder '${path.join(
+          SERVICES_FOLDER,
+          sid
+        )}'; add one in scripts/generate.ts`
+      );
+      exitFlag |= 8;
+      continue;
+    }
     console.log(`Generating privilege catalog for service '${sid}'`);
     model[sid] = [];
     const serviceBase = path.join(base, sid);
@@ -174,6 +191,10 @@ const generatePrivileges = async (base: string, risks: string[]) => {
         model[sid].push({ id, ...pData });
       }
     });
+    if (model[sid].length === 0) {
+      console.warn(`No privileges found for service '${sid}'`);
+      exitFlag |= 16;
+    }
     // Write each privilege's markdown exactly once, after all files for the
     // service have been read (previously re-wrote the whole accumulated set per
     // input file — O(n^2), which is prohibitive for large services like azure).

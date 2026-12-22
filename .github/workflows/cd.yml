@@ -53,13 +53,37 @@ jobs:
       - run: yarn install
       - run: yarn ts-node scripts/generate.ts
       - run: gcloud auth login --cred-file $GOOGLE_APPLICATION_CREDENTIALS
+      # Services are the folders under services/, as written to privileges.json
+      # by generate.ts. Each needs a BigQuery table, which Terraform creates
+      # (iac/modules/catalog in the P0 app repo). Check every table exists
+      # before loading anything, so a missing table fails the run without
+      # leaving the dataset partly updated.
+      - id: services
+        run: |
+          SERVICES=$(jq -r 'keys | join(" ")' dist/privileges.json)
+          echo "Services: ${SERVICES}"
+          MISSING=""
+          for TABLE in risks $(for S in ${SERVICES}; do echo "privileges-${S}"; done); do
+            if ! bq show --project_id ${{ matrix.items.project_id }} "iam_risk_2.${TABLE}" > /dev/null; then
+              MISSING="${MISSING} ${TABLE}"
+            fi
+          done
+          if [ -n "${MISSING}" ]; then
+            echo "::error::Missing BigQuery tables in iam_risk_2:${MISSING}. Create them with Terraform (iac/modules/catalog in the P0 app repo) before deploying."
+            exit 1
+          fi
+          echo "services=${SERVICES}" >> "$GITHUB_OUTPUT"
       - run: |
-          cat dist/risks.json | jq -c -r '.[]' > dist/risks.jsonl
+          jq -c -r '.[]' dist/risks.json > dist/risks.jsonl
           bq load --project_id ${{ matrix.items.project_id }} --replace --source_format NEWLINE_DELIMITED_JSON iam_risk_2.risks dist/risks.jsonl
       - env:
-          SERVICES: aws azure gcp k8s salesforce workspace
+          SERVICES: ${{ steps.services.outputs.services }}
         run: |
-          for SERVICE in $(echo "${SERVICES}"); do
-            cat dist/privileges.json | jq -c -r ".${SERVICE}[]" > dist/privileges-${SERVICE}.jsonl
+          for SERVICE in ${SERVICES}; do
+            jq -c -r ".[\"${SERVICE}\"][]" dist/privileges.json > dist/privileges-${SERVICE}.jsonl
+            if [ ! -s dist/privileges-${SERVICE}.jsonl ]; then
+              echo "::error::No privileges generated for service ${SERVICE}"
+              exit 1
+            fi
             bq load --project_id ${{ matrix.items.project_id }} --replace --source_format NEWLINE_DELIMITED_JSON iam_risk_2.privileges-${SERVICE} dist/privileges-${SERVICE}.jsonl
           done
